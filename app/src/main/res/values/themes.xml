@@ -3,5 +3,7 @@
     <style name="Theme.Fx991CNX" parent="android:Theme.Material.NoActionBar">
         <item name="android:statusBarColor">#1A1C1F</item>
         <item name="android:navigationBarColor">#1A1C1F</item>
+        <!-- Avoid a white flash before Compose draws the chassis -->
+        <item name="android:windowBackground">#1E2024</item>
     </style>
 </resources>

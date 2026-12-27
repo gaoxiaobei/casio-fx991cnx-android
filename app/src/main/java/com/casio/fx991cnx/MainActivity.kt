@@ -4,11 +4,15 @@ import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.Canvas
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.unit.dp
@@ -24,6 +28,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var controller: CalculatorController
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
         val savedSettings = loadSettings()
@@ -89,65 +94,88 @@ fun Fx991CnxApp(controller: CalculatorController) {
     val state by controller.state.collectAsState()
     val palette = ChassisPalettes.of(state.settings.chassisTheme)
 
+    // Light chassis colours need dark system-bar icons and vice versa.
+    val lightChassis = state.settings.chassisTheme == ChassisTheme.PEARL_WHITE ||
+        state.settings.chassisTheme == ChassisTheme.SAKURA_PINK
+    val view = LocalView.current
+    if (!view.isInEditMode) {
+        SideEffect {
+            val window = (view.context as? android.app.Activity)?.window ?: return@SideEffect
+            WindowCompat.getInsetsController(window, view).apply {
+                isAppearanceLightStatusBars = lightChassis
+                isAppearanceLightNavigationBars = lightChassis
+            }
+        }
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(Brush.verticalGradient(listOf(palette.bodyTop, palette.bodyBottom)))
+            // Signature Casio fx-991CN X subtle diagonal carbon-weave micro-texture (cached per size)
+            .drawWithCache {
+                val step = 14.dp.toPx()
+                val stroke = 1.dp.toPx()
+                val color = palette.weaveStripe.copy(alpha = 0.25f)
+                val w = size.width
+                val h = size.height
+                onDrawBehind {
+                    var x = -h
+                    while (x < w + h) {
+                        drawLine(color, Offset(x, 0f), Offset(x + h, h), stroke)
+                        x += step
+                    }
+                }
+            },
+        contentAlignment = Alignment.TopCenter
     ) {
-        // Signature Casio fx-991CN X subtle diagonal carbon-weave micro-texture
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val step = 14.dp.toPx()
-            val w = size.width
-            val h = size.height
-            var x = -h
-            while (x < w + h) {
-                drawLine(
-                    color = palette.weaveStripe.copy(alpha = 0.25f),
-                    start = Offset(x, 0f),
-                    end = Offset(x + h, h),
-                    strokeWidth = 1.dp.toPx()
-                )
-                x += step
-            }
-        }
-
-        Column(
+        BoxWithConstraints(
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxHeight()
+                // Keep calculator proportions on tablets / foldables / landscape
+                .widthIn(max = 480.dp)
+                .fillMaxWidth()
                 .systemBarsPadding()
-                .padding(horizontal = 10.dp, vertical = 6.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+                .padding(horizontal = 10.dp, vertical = 6.dp)
         ) {
-            // Top Brand & 4-cell Solar Panel
-            Fx991CnxHeader(
-                palette = palette,
-                settings = state.settings
-            )
+            // LCD scales with available height: compact on small phones, roomier on tall ones.
+            val lcdHeight = (maxHeight * 0.22f).coerceIn(132.dp, 210.dp)
 
-            // High-resolution 192x63 ClassWiz LCD Display
-            ClassWizLcd(
-                state = state,
-                matrixStore = controller.matrixStore,
-                vectorStore = controller.vectorStore,
-                palette = palette,
-                onSelectMainMenuMode = { controller.selectMainMenuIndex(it) },
-                onSelectListOption = { controller.selectListOptionIndex(it) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(148.dp)
-            )
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                // Top Brand & 4-cell Solar Panel
+                Fx991CnxHeader(
+                    palette = palette,
+                    settings = state.settings
+                )
 
-            // Authentic 50-key Hardware Keypad
-            Fx991CnxKeypad(
-                palette = palette,
-                hapticEnabled = state.settings.hapticFeedback,
-                shiftActive = state.shiftActive,
-                alphaActive = state.alphaActive,
-                onKeyPress = { controller.onKeyPress(it) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-            )
+                // High-resolution 192x63 ClassWiz LCD Display
+                ClassWizLcd(
+                    state = state,
+                    matrixStore = controller.matrixStore,
+                    vectorStore = controller.vectorStore,
+                    palette = palette,
+                    onSelectMainMenuMode = { controller.selectMainMenuIndex(it) },
+                    onSelectListOption = { controller.selectListOptionIndex(it) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(lcdHeight)
+                )
+
+                // Authentic 50-key Hardware Keypad
+                Fx991CnxKeypad(
+                    palette = palette,
+                    hapticEnabled = state.settings.hapticFeedback,
+                    shiftActive = state.shiftActive,
+                    alphaActive = state.alphaActive,
+                    onKeyPress = { controller.onKeyPress(it) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                )
+            }
         }
     }
 }
