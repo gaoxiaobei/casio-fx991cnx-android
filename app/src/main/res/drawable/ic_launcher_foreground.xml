@@ -1,0 +1,34 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Chassis -->
+    <path
+        android:fillColor="#1E2126"
+        android:pathData="M24,12 L84,12 C88.4,12 92,15.6 92,20 L92,88 C92,92.4 88.4,96 84,96 L24,96 C19.6,96 16,92.4 16,88 L16,20 C16,15.6 19.6,12 24,12 Z" />
+    <!-- Silver Bezel -->
+    <path
+        android:fillColor="#B0B6BE"
+        android:pathData="M24,22 L84,22 C85.1,22 86,22.9 86,24 L86,44 C86,45.1 85.1,46 84,46 L24,46 C22.9,46 22,45.1 22,44 L22,24 C22,22.9 22.9,22 24,22 Z" />
+    <!-- LCD Screen -->
+    <path
+        android:fillColor="#C6D3C3"
+        android:pathData="M26,25 L82,25 L82,43 L26,43 Z" />
+    <!-- Solar Panel -->
+    <path
+        android:fillColor="#4A2E25"
+        android:pathData="M62,15 L84,15 L84,19.5 L62,19.5 Z" />
+    <!-- Metallic D-Pad -->
+    <path
+        android:fillColor="#CFD5DC"
+        android:pathData="M54,50 C60,50 64,53 64,57 C64,61 60,64 54,64 C48,64 44,61 44,57 C44,53 48,50 54,50 Z" />
+    <!-- Numeric Keypad Accent -->
+    <path
+        android:fillColor="#EEF1F4"
+        android:pathData="M24,70 L36,70 L36,78 L24,78 Z M40,70 L52,70 L52,78 L40,78 Z M56,70 L68,70 L68,78 L56,78 Z M24,81 L36,81 L36,89 L24,89 Z M40,81 L52,81 L52,89 L40,89 Z M56,81 L68,81 L68,89 L56,89 Z" />
+    <!-- Blue DEL/AC keys -->
+    <path
+        android:fillColor="#3A7CA5"
+        android:pathData="M72,70 L84,70 L84,78 L72,78 Z M72,81 L84,81 L84,89 L72,89 Z" />
+</vector>
